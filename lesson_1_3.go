@@ -47,8 +47,9 @@ type Smartphone struct {
 	Model     string
 }
 
-func (smartphone *Smartphone) UpdateOS(version string) error {
-	parts := strings.Split(smartphone.OSVersion, ".")
+// поменял на короткое название для единообразия методов
+func (s *Smartphone) UpdateOS(version string) error {
+	parts := strings.Split(s.OSVersion, ".")
 	majorV, err := strconv.Atoi(parts[0])
 
 	if err != nil {
@@ -59,7 +60,7 @@ func (smartphone *Smartphone) UpdateOS(version string) error {
 		return ErrUnsupported
 	}
 
-	smartphone.OSVersion = version
+	s.OSVersion = version
 
 	return nil
 }
@@ -103,4 +104,9 @@ func (sw *Smartwatch) UpdateOS(version string) error {
 
 func (sw Smartwatch) GetInfo() string {
 	return fmt.Sprintf("Модель: %s, ОС: %s", sw.Model, sw.OSVersion)
+}
+
+// немного импровизации
+func UpdateDevice(device Device, version string) error {
+	return device.UpdateOS(version)
 }
