@@ -23,7 +23,7 @@ func WordFrequency(text string) map[string]int {
 }
 
 // PrintWordFrequency выводит частотный анализ слов, отсортированный по убыванию частоты.
-func PrintWordFrequency(freqMap map[string]int) {
+func SortWordFrequency(freqMap map[string]int) []WordCount {
 	wc := make([]WordCount, 0, len(freqMap)) // wc))))) 
 	// мы заранее знаем длину, можем сразу резервнуть память
 	for w, f := range freqMap {
@@ -35,7 +35,7 @@ func PrintWordFrequency(freqMap map[string]int) {
 	sort.Slice(wc, func (i, j int) bool {
 		// решил добавить сортировочку по алфавиту, если значения одинаковые
 		if wc[i].Count == wc[j].Count {
-			return wc[i].Word < wc[i].Word 
+			return wc[i].Word < wc[j].Word 
 		}
 
 		return wc[i].Count > wc[j].Count
@@ -45,5 +45,6 @@ func PrintWordFrequency(freqMap map[string]int) {
 
 func main() {
 	text := "golang is great and golang is fast"
-	fmt.Println(PrintWordFrequency(WordFrequency(text)))
+	fmt.Println(SortWordFrequency(WordFrequency(text)))
 }
+
