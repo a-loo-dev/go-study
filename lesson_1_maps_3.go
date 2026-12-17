@@ -44,6 +44,7 @@ func InvertMap(m map[string]int) (map[int]string, error) {
 	return resultMap, nil
 }
 
+// небольшая импровизация, если бы нужно было собрать все значения под повторяющийся ключ
 func GroupByAge(m map[string]int) map[int][]string {
 	result := make(map[int][]string)
 	for name, age := range m {
