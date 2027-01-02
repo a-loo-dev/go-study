@@ -17,6 +17,9 @@ type ObjectCache struct {
 	mu   sync.RWMutex
 	data map[string]item
 	ttl  time.Duration
+	once sync.Once
+	done chan struct{}
+	wg sync.WaitGroup
 }
 
 var jsonPool = sync.Pool{
@@ -29,11 +32,20 @@ func NewObjectCache(ttl time.Duration) *ObjectCache {
 	oc := &ObjectCache{
 		ttl:  ttl,
 		data: make(map[string]item),
+		done: make(chan struct{}),
 	}
 
+	oc.wg.Add(1)
 	go oc.cleanup()
 
 	return oc
+}
+
+func (c *ObjectCache) Close() {
+    c.once.Do(func () {
+    	close(c.done)
+    	c.wg.Wait()
+    })
 }
 
 func (c *ObjectCache) Set(key string, value any) {
@@ -69,17 +81,24 @@ func (c *ObjectCache) Delete(key string) {
 }
 
 func (c *ObjectCache) cleanup() {
+	defer c.wg.Done()
+
 	ticker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
 
-	for t := range ticker.C {
-		c.mu.Lock()
-		for k, v := range c.data {
-			if t.After(v.expiresAt) {
-				delete(c.data, k)
-			}
+	for {
+		select {
+			case <-c.done:
+				return 
+			case t := <- ticker.C:
+				c.mu.Lock()
+				for k, v := range c.data {
+					if t.After(v.expiresAt) {
+						delete(c.data, k)
+					}
+				}
+				c.mu.Unlock()
 		}
-		c.mu.Unlock()
 	}
 }
 
@@ -116,6 +135,7 @@ func (c *ObjectCache) ToJSON() ([]byte, error) {
 
 func main() {
 	cache := NewObjectCache(5 * time.Second)
+	defer cache.Close()
 	cache.Set("user:1", map[string]string{"name": "Alice", "role": "admin"})
 	cache.Set("user:2", map[string]string{"name": "Bob", "role": "user"})
 
